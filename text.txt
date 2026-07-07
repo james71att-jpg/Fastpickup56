@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastPickup - Track Shipment FPK-2026-78432</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #0f172a; --accent: #3b82f6; --accent-light: #60a5fa; --success: #10b981; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+    .tracking-card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .tracking-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .tracking-number { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    .tracking-id { font-family: monospace; font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .status-in-transit { background: #dbeafe; color: #1d4ed8; }
+    .status-delivered { background: #d1fae5; color: #047857; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .progress-section { margin-bottom: 24px; }
+    .progress-bar { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
+    .progress-step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+    .step-line { position: absolute; top: 12px; left: -50%; right: 50%; height: 3px; background: var(--border); z-index: 0; }
+    .progress-step:first-child .step-line { display: none; }
+    .step-line.active { background: var(--accent); }
+    .step-line.delivered { background: var(--success); }
+    .step-circle { width: 28px; height: 28px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; z-index: 1; position: relative; transition: all 0.3s ease; }
+    .step-circle.active { background: var(--accent); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); }
+    .step-circle.delivered { background: var(--success); box-shadow: 0 0 0 4px rgba(16,185,129,0.15); }
+    .step-label { font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: center; font-weight: 500; }
+    .timeline { border-left: 2px solid var(--border); margin-left: 11px; padding-left: 20px; }
+    .timeline-item { position: relative; padding-bottom: 20px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot { position: absolute; left: -26px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid white; box-shadow: 0 0 0 2px var(--accent); }
+    .timeline-dot.delivered { background: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .timeline-time { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+    .timeline-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .timeline-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .detail-item { background: #f8fafc; border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+    .detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    .detail-value { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; }
+    .detail-value.small { font-size: 13px; font-weight: 500; }
+    .detail-full { grid-column: 1 / -1; }
+    .map-section { background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%); border-radius: 12px; height: 140px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
+    .map-icon { font-size: 32px; }
+    .map-text { font-size: 13px; color: #1e40af; font-weight: 500; }
+    .admin-corner { position: fixed; bottom: 0; right: 0; width: 40px; height: 40px; cursor: pointer; z-index: 100; }
+    .admin-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    .admin-overlay.show { display: flex; }
+    .admin-panel { background: var(--card); border-radius: 20px; width: 100%; max-width: 420px; padding: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: slideUp 0.3s ease; position: relative; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .admin-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .admin-input-group { margin-bottom: 16px; }
+    .admin-input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .admin-input { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; transition: border-color 0.2s; background: #f8fafc; }
+    .admin-input:focus { outline: none; border-color: var(--accent); background: white; }
+    .admin-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-success { background: var(--success); color: white; margin-bottom: 8px; }
+    .btn-success:hover { background: #059669; }
+    .btn-outline { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .admin-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .admin-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 8px; border: none; background: #f1f5f9; cursor: pointer; font-size: 18px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .admin-close:hover { background: #e2e8f0; }
+    .footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); }
+    .footer a { color: var(--accent); text-decoration: none; }
+    .fade-in { animation: fadeIn 0.5s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 480px) { .details-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header fade-in">
+    <div class="logo">
+      <div class="logo-icon">📦</div>
+      FastPickup
+    </div>
+  </div>
+  
+  <div class="tracking-card fade-in">
+    <div class="tracking-header">
+      <div>
+        <div class="tracking-number">Tracking Number</div>
+        <div class="tracking-id" id="trackId">FPK-2026-78432</div>
+      </div>
+      <div class="status-badge status-in-transit" id="statusBadge">
+        <span class="status-dot"></span>
+        <span id="statusText">In Transit</span>
+      </div>
+    </div>
+    
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-step">
+          <div class="step-line delivered" id="line1"></div>
+          <div class="step-circle delivered" id="step1">✓</div>
+          <div class="step-label">Picked Up</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-line active" id="line2"></div>
+          <div class="step-circle active" id="step2">2</div>
+          <div class="step-label">In Transit</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-line" id="line3"></div>
+          <div class="step-circle" id="step3">3</div>
+          <div class="step-label">Out for Delivery</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-line" id="line4"></div>
+          <div class="step-circle" id="step4">4</div>
+          <div class="step-label">Delivered</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="map-section">
+      <div class="map-icon">🗺️</div>
+      <div class="map-text">Shipment en route from Qatar to Papua New Guinea</div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--primary);">Shipment History</div>
+      <div class="timeline" id="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot" id="dot1"></div>
+          <div class="timeline-time" id="time1">Jul 5, 2026 — 09:30 AM</div>
+          <div class="timeline-title" id="title1">Shipment in transit</div>
+          <div class="timeline-desc" id="desc1">Package is on its way to Papua New Guinea</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot delivered" id="dot2"></div>
+          <div class="timeline-time">Jul 3, 2026 — 02:15 PM</div>
+          <div class="timeline-title">Departed sorting facility</div>
+          <div class="timeline-desc">Left Doha International Hub, Qatar</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot delivered"></div>
+          <div class="timeline-time">Jul 2, 2026 — 11:00 AM</div>
+          <div class="timeline-title">Package received</div>
+          <div class="timeline-desc">Picked up from sender in Qatar</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="margin-bottom: 4px;">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--primary);">Shipment Details</div>
+      <div class="details-grid">
+        <div class="detail-item">
+          <div class="detail-label">Receiver</div>
+          <div class="detail-value">Maria Luz Alibaya</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Phone</div>
+          <div class="detail-value small">+675 8158 4368</div>
+        </div>
+        <div class="detail-item detail-full">
+          <div class="detail-label">Delivery Address</div>
+          <div class="detail-value small">Section 16, Lot 74, Kennedy State, Papua New Guinea 🇵🇬</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Sender</div>
+          <div class="detail-value">Gabriel</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Origin</div>
+          <div class="detail-value">Qatar 🇶🇦</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Est. Delivery</div>
+          <div class="detail-value" id="estDelivery" style="color: var(--accent);">Friday, July 2026</div>
+        </div>
+        <div class="detail-item detail-full">
+          <div class="detail-label">Email</div>
+          <div class="detail-value small">marialuzalibaya@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer">
+    <p>FastPickup Logistics &copy; 2026</p>
+    <p style="margin-top: 4px;">Need help? <a href="#">Contact Support</a></p>
+  </div>
+</div>
+
+<div class="admin-corner" onclick="openAdmin()" title=""></div>
+
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <button class="admin-close" onclick="closeAdmin()">×</button>
+    <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">🔒 Admin Panel</div>
+    <div class="admin-subtitle">Update shipment status (only you can see this)</div>
+    
+    <div class="admin-input-group">
+      <label>Tracking Number</label>
+      <input type="text" class="admin-input" id="adminTrackId" value="FPK-2026-78432">
+    </div>
+    
+    <div class="admin-input-group">
+      <label>Estimated Delivery</label>
+      <input type="text" class="admin-input" id="adminEstDelivery" value="Friday, July 2026">
+    </div>
+    
+    <div class="admin-input-group">
+      <label>Latest Update Message</label>
+      <input type="text" class="admin-input" id="adminMessage" value="Package is on its way to Papua New Guinea">
+    </div>
+    
+    <div class="admin-input-group">
+      <label>Update Location</label>
+      <input type="text" class="admin-input" id="adminLocation" value="In transit to Papua New Guinea">
+    </div>
+    
+    <div class="admin-actions">
+      <button class="admin-btn btn-success" onclick="markDelivered()">✅ Mark as Delivered</button>
+      <button class="admin-btn btn-primary" onclick="updateStatus()">📝 Update Status</button>
+      <button class="admin-btn btn-outline" onclick="closeAdmin()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openAdmin() {
+    document.getElementById('adminOverlay').classList.add('show');
+  }
+  
+  function closeAdmin() {
+    document.getElementById('adminOverlay').classList.remove('show');
+  }
+  
+  function updateStatus() {
+    const trackId = document.getElementById('adminTrackId').value;
+    const estDelivery = document.getElementById('adminEstDelivery').value;
+    const message = document.getElementById('adminMessage').value;
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' — ' + 
+                    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    
+    document.getElementById('trackId').textContent = trackId;
+    document.getElementById('estDelivery').textContent = estDelivery;
+    document.getElementById('title1').textContent = 'Shipment updated';
+    document.getElementById('desc1').textContent = message;
+    document.getElementById('time1').textContent = timeStr;
+    
+    closeAdmin();
+    alert('Status updated successfully!');
+  }
+  
+  function markDelivered() {
+    const badge = document.getElementById('statusBadge');
+    badge.className = 'status-badge status-delivered';
+    document.getElementById('statusText').textContent = 'Delivered';
+    
+    document.getElementById('step2').className = 'step-circle delivered';
+    document.getElementById('step2').textContent = '✓';
+    document.getElementById('line2').className = 'step-line delivered';
+    
+    document.getElementById('step3').className = 'step-circle delivered';
+    document.getElementById('step3').textContent = '✓';
+    document.getElementById('line3').className = 'step-line delivered';
+    
+    document.getElementById('step4').className = 'step-circle delivered';
+    document.getElementById('step4').textContent = '✓';
+    document.getElementById('line4').className = 'step-line delivered';
+    
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' — ' + 
+                    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    
+    document.getElementById('dot1').className = 'timeline-dot delivered';
+    document.getElementById('time1').textContent = timeStr;
+    document.getElementById('title1').textContent = 'Package delivered';
+    document.getElementById('desc1').textContent = 'Delivered to Section 16, Lot 74, Kennedy State, Papua New Guinea';
+    
+    document.getElementById('estDelivery').textContent = 'Delivered';
+    document.getElementById('estDelivery').style.color = 'var(--success)';
+    
+    closeAdmin();
+    alert('Package marked as delivered!');
+  }
+  
+  document.getElementById('adminOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeAdmin();
+  });
+</script>
+
+</body>
+</html>
